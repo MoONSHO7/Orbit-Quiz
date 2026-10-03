@@ -14,7 +14,7 @@ Every push to `main` can publish the tested commit without a manual source-versi
 
 `auto-tag.yml` validates each `main` push, then creates the next strict `MAJOR.MINOR-alpha` tag with `ORBIT_PAT`. Reruns skip commits already covered by an alpha tag; divergent tag history fails.
 
-`release.yml` revalidates the tagged SHA, ensures it belongs to `main`, stamps `Games.version` in `App/Init.lua` only in the runner checkout, then packages Orbit-Games for CurseForge project `1676376` and a GitHub prerelease.
+`release.yml` revalidates the tagged SHA, ensures it belongs to `main`, stamps `Games.version` in `App/Init.lua` only in the runner checkout, then packages Orbit-Games for CurseForge project `1676376` and a GitHub prerelease. The packager pin must be v2.6.0 or newer to classify interface `16001` as Forever instead of Retail.
 
 `.pkgmeta` packages the single `Orbit-Games` addon. Development files, tests and the comic archive remain excluded.
 
