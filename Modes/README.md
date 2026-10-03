@@ -21,7 +21,7 @@ Each mode creates its namespace below `Modes/<Name>/`, loads all owners, then re
 
 The shared shell calls only the validated descriptor contract. Mode owners may collaborate within their directory; shared `App/`, `Data/`, `Network/` and `UI/` code must not name a mode or inspect its internal fields.
 
-Cards and Quiz each register only after all of their owners exist. Add another bundled mode in the same sequence and place its TOC entries before `App/Runtime.lua`.
+Quiz registers only after all of its owners exist. Add another bundled mode in the same sequence and place its TOC entries before `App/Runtime.lua`.
 
 ## Gotchas
 
@@ -33,4 +33,4 @@ Cards and Quiz each register only after all of their owners exist. Add another b
 
 ## References
 
-- [Cards](Cards/README.md), [Quiz](Quiz/README.md), [application](../App/README.md), [persistence](../Data/README.md), [networking](../Network/README.md) and [shared UI](../UI/README.md).
+- [Quiz](Quiz/README.md), [application](../App/README.md), [persistence](../Data/README.md), [networking](../Network/README.md) and [shared UI](../UI/README.md).

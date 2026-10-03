@@ -18,8 +18,6 @@ Move game-independent routing below registered game types while keeping each mod
 
 `Modes/Quiz/Network/Session.lua` owns Quiz protocol 2 membership, readiness, answers, results, receipts and on-demand current-game standings. Ordinary question, result and heartbeat traffic carries no leaderboard. A participant requests it only by hovering the permanent HUD score; the host replies with a bounded authoritative snapshot and monotonic revision. Clients replace the last accepted snapshot rather than accumulating it, and the snapshot never enters score calculation or Personal receipt accounting. `Modes/Quiz/Network/Streaks.lua` owns compact Quiz milestone-name synchronization. The generic envelope does not validate Quiz rules or calculate points.
 
-`Modes/Cards/Network/Session.lua` owns Cards protocol 3 membership, idempotent action acknowledgement/retry, heartbeats and monotonically versioned recipient snapshots. Actions bind to the observed model revision so late delivery cannot apply a wager to a later turn. Queued snapshots finish before replacements; repeated joins/welcomes preserve acknowledgement and view state. `Protocol.lua` validates the action envelope; the Texas Hold'em codec validates and bounds the projected table without transporting the deck or burns.
-
 ## Gotchas
 
 - All players need discovery protocol 2, the registered Quiz game protocol 2 and the selected game type. Quiz supports the host plus 16 remote players; other activities advertise their own capacity.
@@ -39,5 +37,5 @@ Check native names, GUIDs, payloads, sender names, lobby IDs and restriction fla
 
 ## References
 
-- [Application lifecycle](../App/README.md), [Cards protocol](../Modes/Cards/README.md), [Quiz protocol](../Modes/Quiz/README.md), [saved data](../Data/README.md) and [two-client verification](../Docs/QUICKSTART.md).
+- [Application lifecycle](../App/README.md), [Quiz protocol](../Modes/Quiz/README.md), [saved data](../Data/README.md) and [two-client verification](../Docs/QUICKSTART.md).
 - Blizzard reference: `../../wow-ui-source/Interface/AddOns/Blizzard_APIDocumentationGenerated/ChatInfoDocumentation.lua` and `RestrictedActionsDocumentation.lua`.

@@ -2,11 +2,11 @@
 
 ## Install
 
-Copy the `Orbit-Games` folder into `World of Warcraft/_retail_/Interface/AddOns/` and enable it. Orbit-Games targets WoW 12.1.0 (`120100`) and does not require Orbit. It includes Quiz and Cards; every player needs the same Orbit-Games activity version, while only a Quiz host needs extra question packs. There is no visible-chat mode, login line, command help or status/results output in the chat frame.
+Copy the `Orbit-Games` folder into `World of Warcraft/_retail_/Interface/AddOns/` and enable it. Orbit-Games targets WoW 12.1.0 (`120100`) and does not require Orbit. Every player needs the same Orbit-Games activity version, while only a Quiz host needs extra question packs. There is no visible-chat mode, login line, command help or status/results output in the chat frame.
 
 Reload for changes to existing loaded files. If a newly installed addon folder is not listed on the AddOns screen, restart the client so WoW detects it.
 
-The Orbit logo beside the minimap opens Orbit-Games: **left-click** toggles the window, **right-click** opens Settings, and **drag** repositions the icon. `/og` and `/orbitgames` open the same window; `/og settings` opens Settings and `/og status` opens Games. Quiz `/og packs` opens Host and `/og scores` opens Scores; Cards `/og results` opens Results. Unknown commands also return to Games instead of printing help. The launcher supports LibDataBroker displays and minimap-button collectors.
+The Orbit logo beside the minimap opens Orbit-Games: **left-click** toggles the window, **right-click** opens Settings, and **drag** repositions the icon. `/og` and `/orbitgames` open the same window; `/og settings` opens Settings and `/og status` opens Games. `/og packs` opens Host and `/og scores` opens Scores. Unknown commands also return to Games instead of printing help. The launcher supports LibDataBroker displays and minimap-button collectors.
 
 The bundled Quiz type includes **1,183 game-based Warcraft Lore questions**, covering the RTS games and every released WoW expansion through Midnight. It mixes easy, medium, hard and very hard questions with four to six choices and contains full story spoilers; see [the coverage and source guide](../Modes/Quiz/Packs/WarcraftLore/SOURCES.md).
 
@@ -14,7 +14,7 @@ Create an independently distributed Quiz pack using [PACKS.md](PACKS.md). Its TO
 
 ## Choose who can discover your game
 
-The **Host to** dropdown appears above **Game type** and applies to both Quiz and Cards. It is a multi-select with all three audiences enabled on a fresh install:
+The **Host to** dropdown appears above **Game type**. It is a multi-select with all three audiences enabled on a fresh install:
 
 - **Server** advertises through the silent `OrbitGamesLobby` custom addon channel. This is best-effort discovery among clients who successfully join that channel, not a guaranteed realm-wide broadcast.
 - **Guild** advertises through the native guild addon-message route.
@@ -38,21 +38,6 @@ Other packs can use different clocks, ordered questions or choices, first-answer
 Warcraft Lore content version 2 removes the previous 247 comic-based questions without resetting earned scores. After updating an active host, `/reload` and start a new game. Source checkouts retain the removed files under `Modes/Quiz/Packs/WarcraftLore/Archive/Comics`; releases exclude that archive.
 
 **Pause** voids an unfinished question; **Resume** starts a fresh one. **Stop game** ends the loop. Closing `/og` does not pause or stop the Quiz.
-
-## Host or join Texas Hold'em
-
-1. Open `/og`, choose **Cards**, then **Host**. Enter a whole-Gold buy-in from **1,000** to **10,000,000**, then choose the blinds with the slider. It ranges from a standard 100-big-blind table to a fast 20-big-blind table; the big blind is always twice the displayed small blind. Choose two to eight seats and an action timer, then open the table.
-2. Eligible tables appear in **Games** while they have a free seat. Players can also use `/og join Name-Realm` as a diagnostic fallback; joining seats them immediately when the table is available.
-3. Decide among yourselves whether those Gold values are only for fun or represent a private real-gold agreement. Orbit-Games never opens or reads a trade, transfers gold, escrows a stake, marks payments or proves that payment happened.
-4. Once at least two players are seated, the host deals. For a regular bet or raise, drag the thin wager line directly beneath the four actions between its legal minimum and your maximum total; the exact selected Gold replaces the third action label. Click that numeric action to submit the wager. **All-in** remains separate so short all-ins below the normal minimum stay available. The host revalidates every action, runs the 30-second default clock and automatically checks when legal or folds on timeout. **Sit out next hand** replaces a poker-ambiguous Skip action; rebuys happen only between hands.
-
-The table supports No-Limit Texas Hold'em cash sessions, including heads-up order, burns, side pots, uncalled refunds, short all-ins, cumulative reopening and clockwise odd chips. It does not currently implement tournaments, antes, straddles, rake, spectators, run-it-twice or host migration.
-
-Only the acting player receives their legal-action set. Each participant receives public seats/board/action history plus their own hole cards; non-folded showdown hands are then revealed. The deck and burn cards never leave the host. This limits participant-side inspection but cannot stop a modified host from viewing or changing its authoritative deck, so use a trusted host—especially for any gold-denominated session.
-
-Completed sessions create bounded local Results showing each player's buy-in, final Gold and net table result. They contain no funding or payment flags and are not proof that real gold changed hands. An active hand must finish before the host can close and record the session. Cards `/og results` opens the same Results page without printing a duplicate ledger to chat.
-
-Cards has its own local **Settings** appearance. **Table scale**, **Font** and **Recent actions** save independently from Quiz; Font uses the same searchable SharedMedia catalogue and applies immediately to all table text without changing Blizzard or setup-window fonts. If its provider is missing, Cards falls back to Blizzard while retaining the selection for restoration when the provider returns.
 
 ## Join and answer a quiz
 
@@ -88,7 +73,7 @@ Gold is a local selection indicator, not an acknowledgement from the host: a lat
 
 You can belong to only one game. Joining another host leaves the old game; hosting another stops your current game first. Use **Leave game** in the Games footer or `/og leave`. A missed departure can retain a stale host slot for up to 35 seconds but cannot return you to that game.
 
-Capacity is mode-owned: Quiz supports one host and up to 16 remote players; Cards supports eight total seats. Install this build on every client: generic protocol `ORBITGAMES1`, discovery protocol `ORBITGAMESDISC2` and the registered Quiz game protocol 2 intentionally isolate older clients. Advertisements include immutable game-type and activity versions; mode payloads travel through native addon whispers. Hosts advertise only through their saved Host-to routes, while discovery queries still use every available route. The Server route uses the silent realm lobby and never a visible chat tab.
+Quiz supports one host and up to 16 remote players. Install this build on every client: generic protocol `ORBITGAMES1`, discovery protocol `ORBITGAMESDISC2` and the registered Quiz game protocol 2 intentionally isolate older clients. Advertisements include immutable game-type and activity versions; mode payloads travel through native addon whispers. Hosts advertise only through their saved Host-to routes, while discovery queries still use every available route. The Server route uses the silent realm lobby and never a visible chat tab.
 
 Realm/channel restrictions still apply: a Server listing is best effort, and a guild/group listing does not guarantee cross-realm addon whispers. Host-to is not an access-control list; `/og join Name-Realm` remains a diagnostic fallback.
 
@@ -96,7 +81,7 @@ Realm/channel restrictions still apply: a Server listing is best effort, and a g
 
 The `/og` window reproduces Orbit's Edit Mode settings styling with a native NineSlice container, gold tabs and matching controls. Games keeps current-session status and Leave in its footer; game types supply their Host actions and Results views. Passive grey guidance is omitted, and the shared footer divider appears only on a page with footer actions; real failures can still use the normally hidden notice lane.
 
-While `/og` is open, a purple edit outline appears around the selected mode's HUD. Begin movement only from the literal question text in Quiz or the five-card community row in Cards. Full frames, backgrounds, Quiz answers, Cards player rows and table actions do not drag. Cards shows five anonymous backs in edit mode so that row remains visible between hands; closing `/og` hides those preview backs and locks movement. The active HUD remains visible and has no Close or Escape action.
+While `/og` is open, a purple edit outline appears around the Quiz HUD. Begin movement only from the literal question text; the full frame, background and answers do not drag. Closing `/og` locks movement. The active HUD remains visible and has no Close or Escape action.
 
 Drop the widget with its centre left of **50%** of the screen to pin its left edge and grow right, or at/right of **50%** to pin its right edge and grow left. The exact midpoint belongs to the right half. The top half grows down and the bottom half grows up: top-left pins the whole widget's top-left corner; bottom-left pins its bottom-left corner. The right side mirrors these rules. Releasing saves and immediately refreshes the panel from its new edge while preserving the visible position; changing scale or question length keeps that growth edge fixed, subject to screen bounds. Older placements may need one adjustment because the former centre band no longer exists.
 
@@ -152,23 +137,15 @@ Local progress is **personal statistics, not verified competitive rankings**. Sa
 
 An unfinished question never scores after a manual pause, stop, host logout, or host reload. Saved completed scores remain. Results retry for a bounded period during a live host session, surviving question changes and short reconnects. Delivery of an unseen result cannot be guaranteed after explicit leave/host switch, a long outage or host logout/reload. Hover again to request the latest standings; leaving or switching hosts discards the old snapshot. After reload, start a new host session; participants select its new listing.
 
-When the host enters a boss encounter, or its addon communication is restricted or chat server disconnects, the active game automatically waits. Ordinary combat does not trigger this state. Quiz voids an unfinished question; Cards freezes the current action time. The game resumes only after the boss encounter and every communication blocker have ended. A manually paused game stays paused. If a finite Quiz already completed its final answer, recovery retries that result and gives it a fresh reveal interval before ending. A restricted participant disables input, then re-registers and waits for current host state. Older answers and acknowledgements cannot overwrite the recovered selection; a missing locked-answer confirmation is retried without changing the accepted answer's time.
+When the host enters a boss encounter, or its addon communication is restricted or chat server disconnects, the active quiz automatically waits and voids an unfinished question. Ordinary combat does not trigger this state. The game resumes only after the boss encounter and every communication blocker have ended. A manually paused game stays paused. If a finite Quiz already completed its final answer, recovery retries that result and gives it a fresh reveal interval before ending. A restricted participant disables input, then re-registers and waits for current host state. Older answers and acknowledgements cannot overwrite the recovered selection; a missing locked-answer confirmation is retried without changing the accepted answer's time.
 
 ## Development-only previews
 
-In a source checkout, `/ogdev games` opens **Games** with 32 inert dummy hosts using the real rows and scrollbar. `/ogdev` is a shortcut. Development commands are silent: the browser, Cards table or toast HUD is their confirmation, and an unavailable or unknown command leaves the current visual state unchanged without a chat message.
+In a source checkout, `/ogdev games` opens **Games** with 32 inert dummy hosts using the real rows and scrollbar. `/ogdev` is a shortcut. Development commands are silent: the browser or toast HUD is their confirmation, and an unavailable or unknown command leaves the current visual state unchanged without a chat message.
 
 Use `/ogdev off` to restore discovery. Preview state is unsaved and never changes sessions, scores or settings.
 
 Check long-name truncation, scrolling to the final row, switching tabs, reopening the panel, and changing UI scale. Clear the preview and confirm the real list and its Join buttons return. This tests the existing Orbit-style chrome without introducing another frame design.
-
-To exercise the Cards table without other clients, leave or stop any current game and run:
-
-```text
-/ogdev cards
-```
-
-This opens the real eight-seat Gold-denominated Hold'em table with your seat and seven computer players. The computers make legal folds, checks, calls, bets, raises and all-ins, continue through community cards and showdown, then deal another hand. When action reaches your seat, the normal table controls remain interactive; after five seconds the harness acts for you so the demonstration keeps moving. `/ogdev off` closes it. The harness uses a deterministic local model and does not advertise, join a session or save results.
 
 To test the streak display and sounds without playing a quiz, leave/stop any current game, `/reload`, then run:
 
@@ -187,9 +164,6 @@ This is a local presentation check, not a multiplayer or scoring test; use the t
 Offline checks and the following checklist are not a claim of live-client verification. Test with two consenting players/clients before relying on a hosted session.
 
 - With Orbit disabled, reload and find the Orbit-logo minimap icon. Left-click twice to open/close the quiz window; right-click from both states to open Settings. Hover for the click/drag hints, drag around the minimap, then reload and confirm its position survives. If using a minimap-button collector or DataBroker display, test its forwarded clicks too. Check BugSack afterward, including hovering normal world tooltips in combat.
-- On two updated clients, host a two-seat Hold'em table and join through Games. Deal through check/call, bet/raise, fold, all-in and showdown paths; include a side pot and a turn timeout. Each client must see only its own hole cards before showdown, with opponent cards backed and the deck/burn cards absent. Disconnect and reconnect the participant during a hand, then let it time out through settlement: it must not be dealt into the next hand until it sits in again.
-- Repeat with eight seats if available. Verify all five community slots begin face down, community and showdown backs close horizontally before their faces open, only the button row has the dealer chip, folded cards center beneath an obvious red X, and the highlighted name alone identifies the actor. Compare several faces: 2–9 and J/Q/K/A must share one rank size, with only 10 reduced to fit. On several turns, confirm the thin wager line runs from Fold's left edge to All-in's right edge below the actions, then drag it to its minimum, a middle detent and its maximum; the third action must show the selected whole-Gold total, never exceed the projected maximum, survive an unchanged refresh and reset on the next action. Confirm there is no separate wager label and a short all-in below the regular minimum remains available only through **All-in**. Open `/og`, drag the table only from the five-card community row, and confirm the pot, background, player rows and actions do not move it. Between hands the row must remain visible as five anonymous edit backs, then hide when `/og` closes. Reload to confirm placement, and test 70%, 100%, 125% and 150% scale for sharp edges, non-overlapping seats and stable controls. Choose a Cards font and confirm the pot, player rows, numeric wager action and remaining actions update immediately while setup and Quiz remain unchanged. Use `/fstack` for ownership/layering and check BugSack after the session.
-- Confirm the Host page has no Ledger selector, joining/rebuying needs no funding approval, no trade/mail window opens, and closing a completed session creates Gold-denominated Results without paid/unpaid controls. Reload and verify those bounded balance records persist.
 - Install this build on both clients, but a test companion pack only on the host. Join through Games. Confirm the small grey pack label, larger question, one-column answers without letter prefixes and two-pixel countdown. With Warcraft Lore's rules, verify fifteen seconds to answer, three seconds of results, then automatic progress. Each player’s current total must remain visible beside the question; correct/wrong deltas rise and fade over it without moving or replacing it, while skipping shows none. Hover the total on each client and confirm the same host-ranked board appears in an Orbit-Games tooltip; before the first hover, no standings packet should transfer. Below the answers, both clients should see the same fastest-correct name/time; a faster wrong guess must not win. Check solo, nobody correct, and one player skipping: only the first two suppress the winner.
 - In a trusted test pack file, try a 30-second clock, first-answer locking, ordered questions/choices and a finite two-question limit. Reload both clients. The Host screen must stay lean with no editable rule controls or explanatory rule copy, while play still follows the pack exactly. The second result must display before automatic session end. Answer locking must survive a short reconnect, the gradient must use the new clock, and incompatible packs must not offer All packs. Restore the desired pack rules afterward.
 - Use a small mixed 4/5/6-choice companion pack. Hover, select the fifth and sixth answers when present, change your answer, and reconnect during the same question. Move from six choices back to four: unused lines must disappear and old selection/result/hover colors must clear. Alternate short and long questions/answers: they must wrap without ellipses and move the bar/rows down without overlap. Check another UI scale, scroll to the last answer if needed, and confirm each new round resets the red timer to gold.

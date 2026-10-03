@@ -10,13 +10,13 @@ Keep WoW events and user commands at the application boundary while each registe
 
 ## Implementation
 
-`Init.lua` establishes the shared `Games` namespace, exports `OrbitGames` and declares the source version. `Core/GameTypes.lua` owns descriptor registration and the selected default, including each mode's Results title/presenter contract. Cards and Quiz register complete descriptors; Quiz remains the explicit default and companion packs use only `OrbitGames.Quiz:RegisterPack`.
+`Init.lua` establishes the shared `Games` namespace, exports `OrbitGames` and declares the source version. `Core/GameTypes.lua` owns descriptor registration and the selected default, including each mode's Results title/presenter contract. Quiz registers the bundled descriptor and remains the explicit default; companion packs use only `OrbitGames.Quiz:RegisterPack`.
 
-`Locale.lua` supplies only shared shell text and errors. Each descriptor exposes its own locale table; Cards and Quiz keep player-facing domain language inside their mode directories.
+`Locale.lua` supplies only shared shell text and errors. Each descriptor exposes its own locale table; Quiz keeps player-facing domain language inside its mode directory.
 
 `Runtime.lua` owns application lifecycle and mode dispatch. `ADDON_LOADED` validates `OrbitGamesDB`, initializes shared communication and registers the minimap launcher. SharedMedia registration reapplies appearance to every created mode HUD so inactive fallback fonts can recover before the next mode switch. `PLAYER_LOGIN` starts discovery and the ticker. `ENCOUNTER_STATE_CHANGED` re-queries `C_InstanceEncounter.IsEncounterInProgress`; Runtime combines that boss state with chat availability into one automatic-wait transition for the active mode. The launcher and `/og` or `/orbitgames` commands share the same initialization gate. Commands perform actions or navigate the addon UI: `status` and unknown commands open Games, while mode aliases choose Host or Results. Reports update controller/setup notices and never write to the visible chat frame.
 
-The selected game type receives host, join, tick, view and command work. Browser joins pass the complete discovery advert to the selected session so it can validate its activity contract. Quiz records score receipts; Cards projects recipient-safe table state and records completed settlements. Shared UI and networking derive neither.
+The selected game type receives host, join, tick, view and command work. Browser joins pass the complete discovery advert to the selected session so it can validate its activity contract. Quiz records score receipts; shared UI and networking never derive them.
 
 ## Gotchas
 
@@ -33,5 +33,5 @@ WoW restriction events and native addon/error arguments are checked before compa
 
 ## References
 
-- [Cards](../Modes/Cards/README.md), [Quiz](../Modes/Quiz/README.md), [networking](../Network/README.md), [persistence](../Data/README.md) and [UI](../UI/README.md).
+- [Quiz](../Modes/Quiz/README.md), [networking](../Network/README.md), [persistence](../Data/README.md) and [UI](../UI/README.md).
 - [Offline checks](../Dev/Tests/README.md) and [release workflows](../.github/workflows/README.md).

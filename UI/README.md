@@ -16,11 +16,11 @@ Present discovered game types and common preferences without owning a mode's rul
 
 `Media.lua` resolves the bundled logo, SharedMedia fonts and mode-requested sound paths. `Minimap.lua` registers one LibDataBroker/LibDBIcon launcher; left-click routes `/og`, right-click opens Settings, and the library owns dragging and its private tooltip.
 
-Quiz names its Results tab “Scores”; Cards uses the shared “Results” label. Quiz exposes only Personal score and Current game in its scope dropdown, with no passive bottom guidance or visible scoring-rule paragraphs, so its scrolling list occupies the reclaimed page space. Its Q/A renderer permanently shows the player’s current total in the right lane and overlays each confirmed signed delta there without moving the total. Hovering the total requests current host standings and opens a Quiz-owned private tooltip with up to 100 ranked players; nothing is downloaded until hover. `/og scores` and Cards `/og results` open the active mode's Results page, `/og packs` opens Quiz Host, and `/og status` opens Games. Archived Quiz standings remain preservation-only with no visible projection. Score/Q&A and table/session-result presenters stay inside their respective mode directories.
+Quiz names its Results tab “Scores” and exposes only Personal score and Current game in its scope dropdown, with no passive bottom guidance or visible scoring-rule paragraphs, so its scrolling list occupies the reclaimed page space. Its Q/A renderer permanently shows the player’s current total in the right lane and overlays each confirmed signed delta there without moving the total. Hovering the total requests current host standings and opens a Quiz-owned private tooltip with up to 100 ranked players; nothing is downloaded until hover. `/og scores` opens the Scores page, `/og packs` opens Quiz Host, and `/og status` opens Games. Archived Quiz standings remain preservation-only with no visible projection. Score/Q&A presenters stay inside the mode directory.
 
 ## Gotchas
 
-- Only an open `/og` window enables a mode's edit presentation. Even then, movement begins only on the literal Quiz question text or the five-card Cards community row; full frames, backgrounds, answers, player rows and actions do not drag. Closing setup locks movement without leaving the active game.
+- Only an open `/og` window enables a mode's edit presentation. Even then, movement begins only on the literal Quiz question text; the full frame, background and answers do not drag. Closing setup locks movement without leaving the active game.
 - Keep the setup root hidden until construction finishes; presenter refreshes may run while mode controls are being created.
 - Do not copy the minimap save subtree before passing it to LibDBIcon, create a second broker button, or own the global `GameTooltip`.
 - Quiz score hover must own and hide only its private tooltip. Hover requests and revisioned snapshot refreshes must not submit answers, alter totals, persist receipts or replay result feedback.
@@ -37,6 +37,6 @@ Quiz names its Results tab “Scores”; Cards uses the shared “Results” lab
 
 ## References
 
-- [Application](../App/README.md), [Cards UI](../Modes/Cards/README.md), [Quiz UI](../Modes/Quiz/README.md), [saved preferences](../Data/README.md) and [verification](../Docs/QUICKSTART.md).
+- [Application](../App/README.md), [Quiz UI](../Modes/Quiz/README.md), [saved preferences](../Data/README.md) and [verification](../Docs/QUICKSTART.md).
 - Orbit visual references live under `../../Orbit/Orbit/`; they are references, not runtime dependencies.
 - Workspace skills: `wow-frames`, `pixel`, `orbit-skinning`, `strata-strategy`, `wow-secrets` and `orbit-debug`.

@@ -27,12 +27,10 @@ local FOOTER_HEIGHT = FOOTER_TOP_PADDING + FOOTER_BUTTON_HEIGHT + FOOTER_BOTTOM_
 
 return function(Games)
     local Quiz = Games.Quiz
-    local Cards = Games.Cards
     local assertions = 0
     local UI, Widget, Session = Games.UI, Quiz.Widget, Quiz.Session
     local HostPage, SettingsPage = Quiz.HostPage, Quiz.SettingsPage
     local defaultRulesKey = Quiz.Rules.Encode(Quiz.Rules.Normalize())
-    local cardsHostValueX, cardsHostRowStep, cardsHostColumnGap = 114, 40, 8
     local function Check(value, message)
         assertions = assertions + 1
         assert(value, message)
@@ -444,113 +442,6 @@ return function(Games)
         UI:SetTab("host")
         FooterGrid({ HostPage.save, HostPage.start }, { HostPage.stop, HostPage.pause }, "returned Quiz")
     end
-    local function CardsHostEdges()
-        local page, body = UI.pages.host, UI.modePages[Cards.id].host
-        local cardsHost = Cards.HostPage
-        for _, label in ipairs({
-            UI.hostToLabel,
-            UI.gameTypeLabel,
-            cardsHost.labels.variant,
-            cardsHost.labels.buyIn,
-            cardsHost.labels.blinds,
-            cardsHost.labels.maxPlayers,
-            cardsHost.labels.actionSeconds,
-            cardsHost.labels.rebuys,
-        }) do
-            Edges(label, "aligned Host-form label")
-        end
-        for _, control in ipairs({
-            UI.hostTo,
-            UI.gameType,
-            cardsHost.variant,
-            cardsHost.amounts.buyIn,
-            cardsHost.blindSlider,
-            cardsHost.blindSlider.Slider,
-            cardsHost.blindSlider.Value,
-            cardsHost.maxPlayers,
-            cardsHost.actionSeconds,
-            cardsHost.rebuys,
-        }) do
-            Edges(control, "aligned Host-form control")
-        end
-
-        local sharedValueX = PixelUtil.GetNearestPixelSize(cardsHostValueX, page:GetEffectiveScale())
-        local cardsValueX = PixelUtil.GetNearestPixelSize(cardsHostValueX, body:GetEffectiveScale())
-        for _, descriptor in ipairs({
-            { UI.hostTo, page, sharedValueX, "Host-to" },
-            { UI.gameType, page, sharedValueX, "Game-type" },
-            { cardsHost.variant, body, cardsValueX, "Card-game" },
-            { cardsHost.amounts.buyIn, body, cardsValueX, "Buy-in" },
-            { cardsHost.blindSlider.Slider, body, cardsValueX, "Blinds" },
-            { cardsHost.rebuys, body, cardsValueX, "Rebuys" },
-        }) do
-            local control, parent, expectedX, message = unpack(descriptor)
-            PixelNear(
-                control:GetLeft() - parent:GetLeft(),
-                expectedX,
-                control,
-                message .. " retains the shared value start"
-            )
-        end
-        for _, descriptor in ipairs({
-            { UI.hostTo, page, "Host-to" },
-            { UI.gameType, page, "Game-type" },
-            { cardsHost.variant, body, "Card-game" },
-            { cardsHost.amounts.buyIn, body, "Buy-in" },
-            { cardsHost.blindSlider, body, "Blinds" },
-            { cardsHost.rebuys, body, "Rebuys" },
-        }) do
-            local control, parent, message = unpack(descriptor)
-            PixelNear(control:GetRight(), parent:GetRight(), control, message .. " retains the Host-form right edge")
-        end
-
-        local rows = {
-            cardsHost.variant,
-            cardsHost.amounts.buyIn,
-            cardsHost.blindSlider,
-            cardsHost.maxPlayers,
-            cardsHost.rebuys,
-        }
-        local rowStep = PixelUtil.GetNearestPixelSize(cardsHostRowStep, body:GetEffectiveScale())
-        for index = 2, #rows do
-            PixelNear(
-                rows[index - 1]:GetTop() - rows[index]:GetTop(),
-                rowStep,
-                rows[index],
-                "Cards Host rows retain their uniform step"
-            )
-        end
-
-        local seatsLabel, timerLabel = cardsHost.labels.maxPlayers, cardsHost.labels.actionSeconds
-        PixelNear(seatsLabel:GetLeft(), body:GetLeft(), seatsLabel, "Seats cell retains the left form edge")
-        PixelNear(
-            cardsHost.actionSeconds:GetRight(),
-            body:GetRight(),
-            cardsHost.actionSeconds,
-            "Action-timer cell retains the right form edge"
-        )
-        PixelNear(
-            timerLabel:GetLeft() - cardsHost.maxPlayers:GetRight(),
-            PixelUtil.GetNearestPixelSize(cardsHostColumnGap, body:GetEffectiveScale()),
-            timerLabel,
-            "paired Host cells retain the center gap"
-        )
-        PixelNear(
-            cardsHost.maxPlayers:GetRight() - seatsLabel:GetLeft(),
-            cardsHost.actionSeconds:GetRight() - timerLabel:GetLeft(),
-            timerLabel,
-            "paired Host cells retain equal outer widths"
-        )
-        Near(seatsLabel:GetWidth(), timerLabel:GetWidth(), "paired Host labels retain equal widths")
-        Near(seatsLabel:GetTop(), timerLabel:GetTop(), "paired Host labels retain a common top")
-        Near(cardsHost.maxPlayers:GetWidth(), cardsHost.actionSeconds:GetWidth(), "paired controls retain equal widths")
-        Near(cardsHost.maxPlayers:GetTop(), cardsHost.actionSeconds:GetTop(), "paired controls retain a common top")
-        Near(
-            cardsHost.maxPlayers:GetBottom(),
-            cardsHost.actionSeconds:GetBottom(),
-            "paired controls retain a common bottom"
-        )
-    end
     local function SetupEdges()
         Edges(UI.frame, "setup root")
         Edges(UI.frame.Chrome.Background, "native sliced backdrop bounds")
@@ -569,11 +460,6 @@ return function(Games)
                 "Game type remains above the " .. gameTypeId .. " Host body"
             )
         end
-        Check(
-            Cards.HostPage.rebuys:GetBottom() > UI.notice:GetTop(),
-            "shifted Cards Host controls stay clear of the shared notice lane"
-        )
-        CardsHostEdges()
         Edges(Quiz.ScoreView.scroll, "expanded score list")
         Near(
             Quiz.ScoreView.scroll:GetBottom(),
@@ -619,8 +505,7 @@ return function(Games)
         end
         for button in pairs(Games.Controls.buttons) do
             local parent = button:GetParent()
-            local inactiveFooter = (parent == HostPage.footer or parent == Cards.HostPage.footer)
-                and UI.placements[button] == nil
+            local inactiveFooter = parent == HostPage.footer and UI.placements[button] == nil
             if not inactiveFooter then
                 Edges(button.Text, "owned setup button text bounds")
             end

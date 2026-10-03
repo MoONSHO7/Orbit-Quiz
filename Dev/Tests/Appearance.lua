@@ -717,7 +717,7 @@ return function(Games)
         end
         if ancestor then
             for _, label in ipairs(frame.fontStrings or {}) do
-                if label ~= SettingsPage.fontPicker.Text and label ~= Games.Cards.SettingsPage.fontPicker.Text then
+                if label ~= SettingsPage.fontPicker.Text then
                     Same(label.fontCalls, nil, "HUD appearance never restyles an unrelated setup font")
                 end
             end
@@ -727,11 +727,6 @@ return function(Games)
         SettingsPage.fontPicker.Text:GetFont(),
         WIDE_PATH,
         "only the collapsed font preview mirrors the selected HUD font"
-    )
-    Same(
-        Games.Cards.SettingsPage.fontPicker.Text:GetFont(),
-        GameFontHighlight:GetFont(),
-        "Quiz font selection leaves the Cards font preview on its own default"
     )
     OpenFonts()
     UI.frame:Hide()

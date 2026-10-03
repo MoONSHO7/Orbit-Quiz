@@ -5,7 +5,6 @@ from copy import deepcopy
 import math
 from pathlib import Path
 import re
-from runpy import run_path
 
 from lupa.lua51 import LuaRuntime
 
@@ -18,11 +17,6 @@ ADDON_CATEGORY = "|cffA78BFAOrbit Suite|r"
 ADDON_TOC = ROOT / "Orbit-Games.toc"
 PREVIEW = "Dev/Preview.lua"
 ADDON_ICON = "Assets/Orbit.png"
-CARD_ASSETS = (
-    "Assets/Cards/PlayingCards.png",
-    "Assets/Cards/PlayingCards.json",
-    "Assets/Cards/LICENSE.playing-cards-assets",
-)
 MINIMAP_SCRIPTS = (
     "Libs/LibDataBroker-1.1/LibDataBroker-1.1.lua",
     "Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua",
@@ -134,9 +128,9 @@ def main():
         if any(fnmatchcase(parent.as_posix(), pattern)
                for parent in (relative, *relative.parents) for pattern in ignored):
             raise AssertionError(f"Release archives must include minimap dependency: {relative}")
-    required_assets = ("Assets", ADDON_ICON, "Assets/Cards", *CARD_ASSETS)
+    required_assets = ("Assets", ADDON_ICON)
     if any(fnmatchcase(path, pattern) for path in required_assets for pattern in ignored):
-        raise AssertionError("Release archives must include bundled logo and playing-card assets")
+        raise AssertionError("Release archives must include the bundled logo")
     print("Addon-list branding: Orbit: Games title, Orbit Suite category and bundled logo passed")
     for sound in STREAK_SOUNDS:
         relative = Path("Assets/Sounds") / sound
@@ -147,8 +141,6 @@ def main():
                for parent in (relative, *relative.parents) for pattern in ignored):
             raise AssertionError(f"Release archives must include streak sound: {relative}")
     print("Streak audio: six original MP3s survive packaging exclusions")
-    card_builder = run_path(str(ROOT / "Dev" / "Assets" / "BuildCardAtlas.py"))
-    card_builder["check"]()
     if "Dev" not in ignored:
         raise AssertionError("Release archives must exclude all development tools, tests and examples")
     for path in (ROOT / "Dev").rglob("*"):
@@ -224,12 +216,10 @@ def main():
         raise AssertionError("Only the Orbit-Games runtime command handler may be registered")
 
     current = plain(games.Store.db)
-    current["selectedGameType"] = "cards"
     current["minimap"] = {"minimapPos": 37.5, "hide": False, "lock": True, "showInCompartment": True}
     current["hostAudiences"] = {"server": False, "guild": True, "party": False}
     current["modes"]["quiz"]["nextQuestionId"] = 41
     current["modes"]["quiz"]["widgetSettings"]["scale"] = 135
-    current["modes"]["cards"]["tableSettings"]["font"] = "Saved Table Font"
     for development in (True, False):
         restored_lua, restored = runtime(development=development, saved=current)
         restored_db = restored_lua.globals().OrbitGamesDB
@@ -238,25 +228,36 @@ def main():
         same = restored_lua.eval("rawequal")
         if not same(restored.Store.db, restored_db) or not same(restored_lua.globals().OrbitGames, restored):
             raise AssertionError("The current addon namespace and store must own the live SavedVariables root")
-        if not same(restored.Quiz.Store.db, restored_db.modes.quiz) or not same(restored.Cards.Store.db, restored_db.modes.cards):
-            raise AssertionError("Every current mode must bind its own restored subtree")
+        if not same(restored.Quiz.Store.db, restored_db.modes.quiz):
+            raise AssertionError("Quiz must bind its restored mode subtree")
         icons, _ = restored_lua.globals().LibStub.GetLibrary(restored_lua.globals().LibStub, "LibDBIcon-1.0")
         button = icons.GetMinimapButton(icons, ADDON_NAME)
         if not same(button.db, restored_db.minimap):
             raise AssertionError("The restored minimap preferences must remain the library's live table")
-        if not restored.Main.initialized or restored.Main.activeGameTypeId != "cards":
+        if not restored.Main.initialized or restored.Main.activeGameTypeId != "quiz":
             raise AssertionError("Startup must initialize the saved current game type")
-        if restored.Quiz.Controller.game is not None or restored.Cards.Controller.game is not None:
+        if restored.Quiz.Controller.game is not None:
             raise AssertionError("Reload must not revive a live session from persisted mode state")
+
+    legacy = deepcopy(current)
+    legacy["selectedGameType"] = "cards"
+    legacy["modes"]["cards"] = {"schemaVersion": 4, "tableSettings": {"font": "Saved Table Font"}}
+    for development in (True, False):
+        restored_lua, restored = runtime(development=development, saved=legacy)
+        restored_db = plain(restored_lua.globals().OrbitGamesDB)
+        if restored_db != current or restored.Cards is not None:
+            raise AssertionError("Removed Cards state must fall back to Quiz without retaining a live Cards namespace")
+        if restored.Main.activeGameTypeId != "quiz":
+            raise AssertionError("A removed Cards selection must fall back to Quiz")
 
     invalid_roots = [deepcopy(current), deepcopy(current)]
     invalid_roots[0]["schemaVersion"] = 999
-    invalid_roots[1]["modes"]["cards"]["schemaVersion"] = 999
+    invalid_roots[1]["modes"]["quiz"]["schemaVersion"] = 999
     for invalid in invalid_roots:
         failed_lua, failed = runtime(development=False, saved=invalid)
         if plain(failed_lua.globals().OrbitGamesDB) != invalid:
             raise AssertionError("Rejected saved-state startup must preserve its original input for recovery")
-        if failed.Store.db is not None or failed.Quiz.Store.db is not None or failed.Cards.Store.db is not None:
+        if failed.Store.db is not None or failed.Quiz.Store.db is not None:
             raise AssertionError("Rejected root or mode data must not bind a partial live database")
         if failed.Main.initialized or failed.Comms.initialized or failed.Discovery.initialized:
             raise AssertionError("Rejected saved-state startup must not start communication or discovery")
@@ -268,7 +269,7 @@ def main():
     print("SavedVariables: current root/mode reload, live minimap binding and atomic startup rejection passed")
 
     total = 0
-    for suite in ("Rules.lua", "Scoring.lua", "Model.lua", "CardsEngine.lua", "CardsIntegration.lua", "CardsUI.lua", "PersonalScores.lua", "Packs.lua", "Comms.lua", "Runtime.lua", "Session.lua", "HostAudiences.lua", "Discovery.lua", "Scores.lua", "Interface.lua", "Appearance.lua", "WidgetPosition.lua", "SoundSettings.lua", "VisualStability.lua", "HUDPolish.lua", "ScrollingLabels.lua", "StreakToasts.lua", "HUDStreaks.lua", "Lore.lua"):
+    for suite in ("Rules.lua", "Scoring.lua", "Model.lua", "PersonalScores.lua", "Packs.lua", "Comms.lua", "Runtime.lua", "Session.lua", "HostAudiences.lua", "Discovery.lua", "Scores.lua", "Interface.lua", "Appearance.lua", "WidgetPosition.lua", "SoundSettings.lua", "VisualStability.lua", "HUDPolish.lua", "ScrollingLabels.lua", "StreakToasts.lua", "HUDStreaks.lua", "Lore.lua"):
         lua, games = runtime()
         assertions = load(lua, TESTS / suite)(games)
         total += assertions
@@ -278,7 +279,7 @@ def main():
             raise AssertionError(f"{suite}: unexpected visible-chat output")
         print(f"{suite}: {assertions} assertions passed")
 
-    for suite in ("Development.lua", "CardsPreview.lua", "ToastPreview.lua", "Minimap.lua"):
+    for suite in ("Development.lua", "ToastPreview.lua", "Minimap.lua"):
         for development in (True, False):
             lua, games = runtime(development=development)
             assertions = load(lua, TESTS / suite)(games, development)
@@ -307,25 +308,18 @@ def main():
                 print(f"Minimap reload ({flavor}): saved drag preferences bind to a fresh native button")
 
     lua, games = runtime()
-    games.Development.ShowGames(games.Development)
+    assert games.Development.ShowGames(games.Development) is True
     assert games.Development.enabled is True
     assert games.Development.ShowToasts(games.Development) is True
     assert games.Quiz.Widget.streakPreview is not None
     assert games.Development.enabled is False
     assert games.UI.gamePreview is None
-    assert games.Development.ShowCards(games.Development) is True
-    assert games.Quiz.Widget.streakPreview is None
-    assert games.Development.cardsPreview.active is True
-    assert games.Cards.Table.frame.IsShown(games.Cards.Table.frame)
+    assert games.Development.Command(games.Development, "cards") is False
     assert games.Development.ShowGames(games.Development) is True
-    assert games.Development.cardsPreview.active is False
+    assert games.Quiz.Widget.streakPreview is None
     assert games.Development.enabled is True
     assert games.UI.gamePreview is not None
-    assert games.Development.ShowCards(games.Development) is True
-    assert games.Development.cardsPreview.active is True
-    assert games.UI.gamePreview is None
     assert games.Development.HideGames(games.Development) is True
-    assert games.Development.cardsPreview.active is False
     reloaded_lua, reloaded_namespace = runtime()
     assert reloaded_namespace.Development.enabled is False
     assert reloaded_namespace.Development.games is None
@@ -333,7 +327,7 @@ def main():
     assert reloaded_namespace.UI.frame is None
     assert reloaded_namespace.Quiz.Widget.streakPreview is None
     assert reloaded_namespace.Quiz.StreakToasts.frame is None
-    total += 24
+    total += 18
     print("Development preview: fresh runtimes reset all nonpersistent preview state")
 
     for locale in LOCALES:
@@ -359,11 +353,6 @@ def main():
     network_assertions = run_suite()
     total += network_assertions
     print(f"Network.py: {network_assertions} paired-runtime assertions passed")
-    from CardsNetwork import run_suite as run_cards_network_suite
-
-    cards_network_assertions = run_cards_network_suite()
-    total += cards_network_assertions
-    print(f"CardsNetwork.py: {cards_network_assertions} paired-runtime assertions passed")
     print(f"PASS: {total} assertions; in-game validation is still required.")
 
 
