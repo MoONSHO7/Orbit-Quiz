@@ -5,6 +5,7 @@ from copy import deepcopy
 import math
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 
 from lupa.lua51 import LuaRuntime
 
@@ -41,8 +42,26 @@ def load(lua, path, namespace=None, addon_name=ADDON_NAME):
     return chunk(addon_name, namespace) if namespace is not None else chunk()
 
 
-def toc_scripts(development=True):
+def toc_scripts(development=True, ignored=()):
     scripts = []
+    loaded = set()
+
+    def visit(path):
+        path = path.resolve()
+        if not path.is_relative_to(ROOT) or path in loaded:
+            raise AssertionError(f"Escaping or duplicate manifest entry: {path}")
+        loaded.add(path)
+        relative = path.relative_to(ROOT)
+        if any(fnmatchcase(parent.as_posix(), pattern)
+               for parent in (relative, *relative.parents) for pattern in ignored):
+            raise AssertionError(f"Packaged manifest entry is excluded by .pkgmeta: {relative}")
+        if path.suffix == ".xml":
+            for node in ET.parse(path).getroot():
+                if node.tag.rsplit("}", 1)[-1] in ("Include", "Script") and "file" in node.attrib:
+                    visit(path.parent / node.attrib["file"].replace("\\", "/"))
+        else:
+            scripts.append(relative.as_posix())
+
     development_block = False
     for line in ADDON_TOC.read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -55,7 +74,7 @@ def toc_scripts(development=True):
                 raise AssertionError("Unmatched development-only TOC block terminator")
             development_block = False
         elif line and not line.startswith("#") and (development or not development_block):
-            scripts.append(line.replace("\\", "/"))
+            visit(ROOT / line.replace("\\", "/"))
     if development_block:
         raise AssertionError("Unclosed development-only TOC block")
     return scripts
@@ -108,15 +127,15 @@ def main():
         raise AssertionError("The addon-list icon must use Orbit-Games' bundled logo")
     if not (ROOT / ADDON_ICON).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
         raise AssertionError("The bundled addon-list logo must be a PNG asset")
+    from Lore import package_ignore_entries
+
+    ignored = package_ignore_entries()
     scripts = toc_scripts()
-    packaged_scripts = toc_scripts(development=False)
+    packaged_scripts = toc_scripts(development=False, ignored=ignored)
     if scripts.count(PREVIEW) != 1 or scripts[-1] != PREVIEW:
         raise AssertionError("The source-only preview must load exactly once after the runtime")
     if PREVIEW in packaged_scripts or set(scripts) - set(packaged_scripts) != {PREVIEW}:
         raise AssertionError("Only the development fixture must be omitted from the packaged TOC")
-    from Lore import package_ignore_entries
-
-    ignored = package_ignore_entries()
     minimap_order = ["Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua", *MINIMAP_SCRIPTS, "App/Runtime.lua"]
     if any(script not in packaged_scripts for script in minimap_order):
         raise AssertionError("Release TOCs must load the embedded minimap libraries and launcher")
@@ -175,11 +194,6 @@ def main():
         raise AssertionError("Every runtime module must appear in the TOC with its exact case-sensitive path")
     if any(path.startswith("Dev/") for path in packaged_scripts):
         raise AssertionError("Development files must never load in packaged releases")
-    for script in packaged_scripts:
-        relative = Path(script)
-        if any(fnmatchcase(parent.as_posix(), pattern)
-               for parent in (relative, *relative.parents) for pattern in ignored):
-            raise AssertionError(f"Packaged TOC script is excluded by .pkgmeta: {relative}")
     first_party_scripts = [script for script in scripts if not script.startswith("Libs/")]
     for script in first_party_scripts:
         source = (ROOT / script).read_text(encoding="utf-8")

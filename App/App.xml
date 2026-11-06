@@ -1,0 +1,20 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Include file="Startup.xml"/>
+    <Include file="../Core/Core.xml"/>
+    <Include file="../Modes/Quiz/Rules.xml"/>
+    <Include file="../Modes/Quiz/Packs/WarcraftLore/WarcraftLore.xml"/>
+    <Script file="../Modes/Quiz/Scoring.lua"/>
+    <Include file="../Modes/Quiz/Data/Data.xml"/>
+    <Include file="../Data/Data.xml"/>
+    <Script file="../UI/Media.lua"/>
+    <Script file="../Modes/Quiz/UI/SoundMedia.lua"/>
+    <Script file="../Modes/Quiz/Model.lua"/>
+    <Include file="../Network/Transport.xml"/>
+    <Include file="../Modes/Quiz/Network/Network.xml"/>
+    <Script file="../Network/Discovery.lua"/>
+    <Include file="../UI/Controls.xml"/>
+    <Include file="../Modes/Quiz/UI/UI.xml"/>
+    <Include file="../UI/Setup.xml"/>
+    <Include file="../Modes/Quiz/Quiz.xml"/>
+    <Script file="Runtime.lua"/>
+</Ui>

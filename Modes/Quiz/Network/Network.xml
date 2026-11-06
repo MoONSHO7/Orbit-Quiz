@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Streaks.lua"/>
+    <Script file="Standings.lua"/>
+    <Script file="ProtocolCodec.lua"/>
+    <Script file="ResultDelivery.lua"/>
+    <Script file="Session.lua"/>
+</Ui>

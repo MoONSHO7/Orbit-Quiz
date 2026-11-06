@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Controller.lua"/>
+    <Script file="Advert.lua"/>
+    <Script file="Commands.lua"/>
+    <Script file="Register.lua"/>
+</Ui>

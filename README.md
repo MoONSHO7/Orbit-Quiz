@@ -24,7 +24,8 @@ Install `Orbit-Games` under `World of Warcraft/_retail_/Interface/AddOns/`. Clic
     Libs/                 Unmodified embedded media and minimap libraries
     .github/workflows/    Validation, alpha tagging and publishing
 
-`Orbit-Games.toc` is the load-order authority: libraries → shared namespace/text/registry → mode-owned domain and storage → shared network/UI → mode presentation and registration → runtime. Source checkouts load the development preview last; packaged releases omit it.
+`Orbit-Games.toc` loads the libraries and `App/App.xml`. The app bundle orders startup, mode rules and storage,
+network and UI, then mode registration and runtime. The TOC keeps the source-only preview as its last entry.
 
 `App/Init.lua` exposes `OrbitGames`; `Core/GameTypes.lua` creates its game-type registry. Shared owners discover and route a selected game; `Modes/Quiz/` owns every question, answer, rule, score and Quiz session transformation. Quiz companion addons register through `OrbitGames.Quiz:RegisterPack` and declare `## Dependencies: Orbit-Games`.
 

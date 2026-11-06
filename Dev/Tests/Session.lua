@@ -1485,7 +1485,7 @@ return function(Games)
     Same(Session.resultCount, 0, "current-member acknowledgement releases its persisted receipt")
     Same(Session.resultRecipientCount, 0, "empty mailbox releases its recipient slot")
     Same(#Queued("R", PEER), 0, "acknowledgement cancels any remaining receipt retransmission")
-    Session:SendResult(peer)
+    Quiz.ResultDelivery:Send(Session, peer)
     Same(Session.resultCount, 0, "a repeated snapshot cannot recreate the already-acknowledged current result")
 
     round = Host()
@@ -1500,7 +1500,7 @@ return function(Games)
     end
     for index = 1, 45 do
         Test.now = Test.now + 0.01
-        Session:SendResult(ReceiptPeer(index))
+        Quiz.ResultDelivery:Send(Session, ReceiptPeer(index))
         Check(Session.resultRecipientCount <= 32, "departed-recipient receipt memory has a hard bound")
     end
     Same(Session.resultRecipientCount, 32, "retention keeps only its bounded recipient window")
@@ -1509,7 +1509,7 @@ return function(Games)
         for resultIndex = 1, 17 do
             Test.now = Test.now + 0.01
             Quiz.Controller.game.lastResult.id = round.id + resultIndex
-            Session:SendResult(ReceiptPeer(playerIndex))
+            Quiz.ResultDelivery:Send(Session, ReceiptPeer(playerIndex))
             Check(Session.resultCount <= 256, "global receipt count cannot exceed its memory budget")
             Check(
                 Session.resultRecipients[ReceiptPeer(playerIndex).name:lower()].count <= 16,
@@ -1525,7 +1525,7 @@ return function(Games)
     end
     Same(retained, Session.resultCount, "all retained result counts remain consistent under eviction")
     Test.now = Test.now + 301
-    Session:RetryResults(Test.now)
+    Quiz.ResultDelivery:Retry(Session, Test.now)
     Same(Session.resultCount, 0, "undelivered results expire after the documented five-minute recovery window")
     Same(Session.resultRecipientCount, 0, "expiration releases every recipient mailbox")
     Same(next(Session.resultRecipients), nil, "expired receipts leave no unbounded stale recipient state")

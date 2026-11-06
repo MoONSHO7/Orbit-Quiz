@@ -17,6 +17,8 @@ Every push to `main` can publish the tested commit without a manual source-versi
 `release.yml` revalidates the tagged SHA, ensures it belongs to `main`, stamps `Games.version` in `App/Init.lua` only in the runner checkout, then packages Orbit-Games for CurseForge project `1676376` and a GitHub prerelease. The packager pin must be v2.6.0 or newer to classify interface `16001` as Forever instead of Retail.
 
 `.pkgmeta` packages the single `Orbit-Games` addon. Development files, tests and the comic archive remain excluded.
+Its manual Markdown changelog is the full repository `CHANGELOG.md`, used for CurseForge's file changelog and GitHub's
+release body.
 
 `CURSE_API_KEY` becomes `CF_API_KEY` only for packaging. The job's write-scoped `GITHUB_TOKEN` becomes `GITHUB_OAUTH` for release assets.
 

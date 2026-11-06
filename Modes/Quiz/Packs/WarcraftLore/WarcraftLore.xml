@@ -1,0 +1,17 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="Assemble.lua"/>
+    <Script file="RTS.lua"/>
+    <Script file="Classic.lua"/>
+    <Script file="BurningCrusade.lua"/>
+    <Script file="Wrath.lua"/>
+    <Script file="Cataclysm.lua"/>
+    <Script file="Pandaria.lua"/>
+    <Script file="Draenor.lua"/>
+    <Script file="Legion.lua"/>
+    <Script file="Azeroth.lua"/>
+    <Script file="Shadowlands.lua"/>
+    <Script file="Dragonflight.lua"/>
+    <Script file="WarWithin.lua"/>
+    <Script file="Midnight.lua"/>
+    <Script file="Register.lua"/>
+</Ui>

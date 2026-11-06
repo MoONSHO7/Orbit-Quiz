@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <Script file="StreakToasts.lua"/>
+    <Script file="ScoreTooltip.lua"/>
+    <Script file="Widget.lua"/>
+    <Script file="Scores.lua"/>
+    <Script file="HostPage.lua"/>
+    <Script file="SettingsPage.lua"/>
+</Ui>

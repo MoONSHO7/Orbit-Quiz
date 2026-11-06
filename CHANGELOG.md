@@ -1,117 +1,41 @@
 # Changelog
 
-## Next alpha (Unreleased)
+## 2026-10-04
 
-- Update the release packager so CurseForge correctly lists the Retail and Forever versions declared by the addon.
-- Remove the unreleased Cards/Texas Hold'em mode, its playing-card assets and its development harness. Existing installs fall back to Quiz and discard the retired Cards save subtree during normalization.
+* Removed the Cards (Texas Hold'em) mode. Anyone who had it selected returns to Quiz.
+* CurseForge now lists the Retail and Forever versions the addon supports.
 
-- Rename the addon and release package to Orbit-Games. Make the application shell game-type agnostic and register Quiz as the first mode under `OrbitGames.Quiz`, with `OrbitGames.Quiz:RegisterPack` as its public companion-pack entry point.
-- Move Quiz rules, model, scoring, session, persistence, UI and bundled packs under `Modes/Quiz` while keeping shared identity, transport, discovery, settings chrome, media and minimap ownership at the framework boundary.
-- Introduce generic `ORBITGAMES1` and `ORBITGAMESDISC2` protocols with immutable mode/activity routing, capacity and joinability. Ignore unknown prefixes and unsupported protocol versions.
-- Add a saved native Host-to multi-select above Game Type for Server, Guild and Party discovery. Require a nonempty selection and lock it during active sessions; filter advertisements and withdrawals while queries remain broad. Server is the best-effort silent `OrbitGamesLobby` route, Party includes party/raid/instance routes, there is no Friends/Battle.net fan-out, and Host-to does not authorize direct joins.
-- Store application data in `OrbitGamesDB`, with preserved Quiz state under `modes.quiz`. Retire the transitional addon loader and cross-addon save import so releases contain only Orbit-Games.
-- Replace player commands with `/og` and `/orbitgames`; source previews move to `/ogdev`. Keep Quiz terminology only for question, answer, pack, rules and Quiz score behavior.
-- Remove every Orbit-Games chat-frame post, including login, help, status, results and source-preview messages. Route `/og status` and unknown commands to Games, `/og packs` to Quiz Host, and `/og scores` to Scores; show pack validation in the Host notice lane. Keep `/ogdev` feedback visual and silent, preserve native addon-message transport, and retain archive/legacy Quiz standings without a UI, command or chat projection.
-- Move every mode's host actions and the Games session/Leave row into the shared Orbit-style footer, keep primary actions on the right, remove passive grey guidance from Host, Settings and the shared shell, and hide the footer and divider on pages without actions.
-- Keep the Quiz timer backdrop visible after its progress empties. Center its two-physical-pixel backdrop beneath a four-pixel gradient fill so the fill extends one pixel above and below.
-- Restrict `/og` edit-mode HUD movement to the literal Quiz question text. The full frame, background and answers no longer initiate movement.
-- Automatically wait during boss encounters, but not ordinary combat. Keep boss and addon-chat blockers independent, preserve manual pause ownership, show a boss-specific notice and resume only after every automatic blocker clears.
-- Clamp every hosted-session Quiz score after each finalized delta, so a wrong result at zero creates no hidden live debt and the next correct result increases the current total immediately. Keep Personal per-pack receipt accounting signed and order-independent underneath its zero-floored projection. Reject negative cumulative host snapshots without changing signed per-question feedback or archived accounting.
-- Restore a permanent current Quiz total beside the question and animate each confirmed signed delta over it without replacing or moving the total. Hovering the score opens an addon-owned private tooltip with up to 100 current-session ranks.
-- Advance the registered Quiz game protocol to version 2 for demand-driven, host-authoritative standings. Download no board before hover; accept only monotonic revisioned replacements so duplicate, stale or conflicting snapshots cannot add points, persist receipts or replay feedback. All Quiz players must update.
+## 2026-09-10
 
-## 0.9 (Unreleased)
+* Orbit: Quiz is now Orbit: Games, with Quiz as its first game. Use `/og` or `/orbitgames`; `/og status`, `/og packs` and `/og scores` open Games, Quiz Host and Scores.
+* New Host to choice (Server, Guild, Party) sets where your game is advertised. It can't be changed during a game.
+* Orbit: Games no longer posts anything in chat. Pack problems show on the Host screen instead.
+* Host actions and the Leave button sit in a footer at the bottom of the window, with the main action on the right.
+* Games pause automatically during boss encounters, but not ordinary combat, and resume once the fight ends.
+* Your score never drops below zero during a game, so your next correct answer always raises it.
+* Your current total stays beside the question, with each change animating over it. Hover it to see the game's rankings, up to 100 players.
+* All players in a game need this version.
+* The Scores tab lists one compact row per quiz ruleset, with played, correct, wrong and unanswered counts, plus the current game.
+* A cleaner Quiz display: pack name, question, a thin timer bar that stays visible when time runs out, and a plain list of clickable answers.
+* In Edit Mode, drag the question text to move the Quiz. It keeps its place when its size changes and grows away from the nearest screen edge.
+* New minimap button: left-click opens the quiz window, right-click opens Settings, and minimap button collectors can gather it.
+* Sounds On/Off setting for streak sounds. Their volume follows the game's sound effects volume.
+* Pack authors register quiz packs with `OrbitGames.Quiz:RegisterPack`.
 
-- Replace the flat Scores text block with structured, reusable rows for Personal score and Current game. Keep one compact personal row per exact quiz ruleset with played/correct/wrong/unanswered counts, keep participant data private, remove passive bottom guidance and visible rule-description paragraphs, and let the score list reclaim their space. Preserve every archived league and 100-point standing as migration/recovery data without offering either archive in the UI or chat.
-- Anchor and drag the whole Q/A widget instead of an invisible handle. Preserve the visible rectangle when dropping across growth zones; pin the selected corner during scale/content changes, split horizontal growth into left/right screen halves, and grow down in the top half or up in the bottom half. Refresh immediately after a drop and end dragging cleanly when hidden without submitting a release click.
-- Add a standalone Orbit-logo minimap launcher: left-click toggles the quiz window, right-click opens Settings, and dragging saves its position. Bundle LibDataBroker/LibDBIcon for broker-display and minimap-button-collector support, with a private hover tooltip and no Orbit dependency.
-- Keep only the six original streak MP3s, with a saved Sounds On/Off control. Preserve existing mute preferences, remove generated volume copies and let the game's SFX setting control loudness.
-- Add animated, sound-enabled group streak toasts below the Q/A widget: Dominating at 5, Ownage at 6, Rampage at 7, Wicked Sick at 8, Holy Shit at 9 and Godlike at 10+. Announce only confirmed results, queue simultaneous players, inherit font/scale, reserve pixel-aligned space and cancel playback cleanly without replay.
-- Replace the dark toast panel with a transparent burst and masked shine. Reduce the graphic to 80% size, centered four physical pixels below its text slot. Show only a fixed-size `X in a row` beneath the player name while the shine crosses the graphic. Let confirmed voices and queues survive packet waits, pauses, restrictions and natural final-session teardown; mute and explicit cancellation stop playback immediately.
-- Add source-only `/ogdev toasts` to preview all six streak sounds and animations using sample 5â€“11 streaks. Reuse the real read-only HUD, refuse live sessions, leave scores/networking untouched and clean up automatically or with `/ogdev off`.
-- Add the bundled Orbit logo to the addon-list entry under the existing Orbit UI category, without an Orbit dependency.
-- Gently scroll overflowing join-card descriptions back and forth with pauses at each end; keep short text still and preserve animation progress across unrelated lobby updates.
-- Make the quiz-pack example a self-contained independent-addon starter, with its own required Orbit-Games dependency and authoring/distribution instructions. Include complete starter files in the guide; creating a pack needs no core checkout, contribution or file edits.
-- Organize application, game, networking, persistence and UI into responsibility-based modules; group Warcraft Lore and source-only development tools, with guides under Docs. Keep pack IDs, protocol and saved-data schemas unchanged.
-- Consolidate localization, font-picker popup ownership and dialog controls; remove unused strings/wrappers, share feedback construction and project score rows without redundant compatibility copies.
-- Fix selected panel-button accents persisting after deselection while retaining native button fonts and handlers.
-- Validate main-branch pushes before `MAJOR.MINOR-alpha` tagging and CurseForge Alpha/GitHub prerelease packaging; keep development tools and archived comic questions out of published builds.
-- Replace Warcraft Basics with 1,183 source-linked, game-based Warcraft Lore questions spanning the RTS games and every released WoW expansion through Midnight, including zones, areas and history.
-- Warcraft Lore content version 2 removes 247 comic, graphic-novel, manga and digital-comic questions from play. Preserve their source files in an unloaded archive excluded from packaged releases; retain the pack ID and earned scores without rescoring.
-- Support four to six choices per question, with easy, medium, hard and very hard metadata retained in the question data. Preserve automatic full-deck cycles and adjustable selections.
-- Add author-defined pack rules for answer/reveal timing, answer changes, question/choice ordering, repetition, finite question limits, base/speed points, wrong-answer penalties and consecutive-correct bonuses. Hosts only select a quiz and cannot override its rules; keep the Host screen lean instead of repeating the rule definitions. Mixed packs require identical rules.
-- Warcraft Lore keeps fifteen-second questions, three-second results, +1 plus 0.1 per whole second left, and the exponential -1 to -0.5 wrong penalty. Add 0.1 per consecutive correct answer after the first, capped at 0.5 extra per answer; wrong/unanswered closed rounds reset the streak. Voids and retries never award streak points.
-- Reduce the Q/A HUD to a small grey pack name, question text, a two-physical-pixel countdown backdrop with a four-pixel overhanging fill, and one vertical list of clickable text choices without letter prefixes. The question font is four units larger than the answer font. Remove button art and permanent score/help labels; keep edit-only movement without a drag heading.
-- Place the timer two physical pixels beneath the question and use a gold-to-red gradient as time expires. Reset reused text heights before measuring wrapped prompts/choices and round up to avoid ellipses or clipped final lines.
-- Use text colors for hover, selection and confirmed correctness. Briefly animate the signed result delta (including streak bonus) beside the question and the fastest correct player below the answers, without replaying feedback. The gradient follows pack-defined timers, and first-answer locks leave the countdown running. Finite games reveal their final answer before ending automatically.
-- Give all HUD text reusable addon-owned font objects with opaque black shadows at (+2, -2) physical pixels. Refresh on font/scale/display changes, preserve highlight colors and reserve clipped-viewport padding for shadows.
-- Add a Settings tab with compact Orbit-style `Scale` and `Font` rows: a 50â€“200% Edit Mode slider in 5% steps with a gold value, plus a searchable SharedMedia font-preview picker. Save and re-render immediately while dragging/selecting without changing active questions or the setup window; bundle standalone libraries, retain missing-font preferences and retry failed font loads on settings/media updates.
-- Upgrade session/discovery to protocol 8 with pack rules, self-contained score/streak receipts, fastest-correct metadata and compact group streak milestones. Synchronize bounded player-name dictionaries without delaying question readiness or score persistence. Validate clocks, immutable session rules and calculated points before acknowledging; retry across questions/reconnects without duplicate awards or stale HUD feedback. All players must update. Live questions still exclude answer keys, explanations, sources and winner information; only hosts need packs.
-- Add account-wide per-pack progress across hosts/characters. Personal schema 2 preserves earlier pre-ruleset scores and separates new totals by canonical ruleset; content-only updates keep the same row. Keep Store schema 6 and all decimal/100-point league archives unchanged. New host standings/streaks start at zero. Personal statistics and rules keys are not anti-cheat-verified rankings.
-- Place game and score list scrollbars just inside the setup window's right border. Size the reserved HUD score column from the pack's maximum rewards/penalties and chosen font before answering; keep a winner footer below the text so animations neither overlap scrolling answers nor shift the layout.
-- Replace native pushed-font handling with a one-physical-pixel answer-text press and dim, restored on release, leave, hide, disable, drag or reflow. Leave hit areas and other labels still. Stabilize right-side scrollbar visibility against transient native ranges, batch content reflows, and cancel pending scrolling when questions or score scopes change.
-- Snap owned window/HUD placement, outlines, divider joins, text insets and rendered scroll positions to the pixel grid across scale and resolution changes. Preserve native control styling, remeasure reused score text, and keep the final game-list row within its declared scroll extent.
-- Add an opt-in development game browser preview: `/ogdev games` shows 32 varied dummy hosts in the real scrolling list; `/ogdev off` restores discovery. Sample Join actions are inert, active games and saved data are unaffected, and the preview resets on reload.
-- Exclude the preview module and command from packager-built releases; keep the existing standalone UI styling unchanged.
+## 2026-09-01
 
-## 0.8
+* Streak announcements appear below the Quiz with their own sounds, from Dominating at 5 correct answers in a row up to Godlike at 10 or more.
+* Long descriptions on game cards scroll slowly so you can read them.
+* The addon list shows the Orbit logo.
 
-- Remove visible-chat publishing and answers, including Publish actions, channel/password controls, related commands, delivery queues, and chat-event listeners.
-- Run questions entirely through the automatic widget session, retaining the hidden discovery lobby and addon-message transport.
-- Separate native player identity from the removed chat module. Discard retired chat settings/passwords while preserving current scores, archived scores, history, and widget position.
-- Add upgrade, no-visible-chat, automatic-progression, and multiplayer regressions. The fixed ten-second clock, scoring, and standalone Orbit-style UI remain unchanged.
+## 2026-08-31
 
-## 0.7
-
-- Raise the header divider ten physical pixels and replace custom pack/score pickers with Blizzard's native dropdown widget, preserving the standalone Orbit-style dialog shell.
-- Fix every hosted answer window at ten seconds and remove duration controls. Preserve historical timing, scores, and compatible incoming older-host sessions.
-- Publish questions as five separate Q/A/B/C/D messages attempted in one real click. Track each server echo and start the shared timer only after complete delivery; native burst delivery still needs in-game verification.
-- Accept plain A-D, punctuated answer keys, and numbered replies only in the selected custom channel. Ignore own announcement echoes, partial delivery, stale IDs, and late answers.
-- Bound optional publication waits and fall back to automatic widget-only play when skipped or failed. Add native-dropdown, fixed-clock, batch-delivery, and reconnect regressions.
-
-## 0.6
-
-- Replace the generic flat `/og` window with a standalone port of Orbit's actual Edit Mode settings dialog: housing-container shader NineSlice art, centered title, native close button, gold text tabs, and tapered dividers.
-- Use Orbit's native panel-button templates and tooltip-bordered text inputs, preserving pressed and disabled states. Keep the Q/A HUD unframed and use Orbit's purple edit highlight.
-- Replace generic pack menus and the cycling score selector with standalone Orbit-style arrow pickers, pooled radio rows, and thin animated scrollbars.
-- Add explicit asset, native-template, standalone-loading, and interaction regressions. Quiz/session rules, scoring, and saved data are unchanged.
-
-## 0.5
-
-- Replace the large player window with a bare, screen-aware question widget inspired by Orbit Error Messages and Edit Mode. Move it only while `/og` is open; active sessions have no HUD close button.
-- Discover games through hidden lobby/guild/group announcements; join or switch from the browser without entering a host name. Each player has one session, including when switching away from local hosting.
-- Accept revised answers until the deadline. A changed selection gets a new host-receipt time; retries cannot retime or restore an older selection.
-- Score correct answers as 1 plus 0.1 per whole second remaining; incorrect and unanswered questions earn 0. Preserve old 100/-50 totals and history in a separate archive through schema-4 migration.
-- Store widget position independently, adapt alignment/growth to its screen region, and use compact Orbit-inspired controls and pooled game rows.
-- Fence delayed joins, departures, answers and acknowledgements across game switches and reconnects; fresh membership epochs survive long-round peer expiry.
-- Expand offline GUI, discovery, migration, and multi-client regression checks. Native rendering/network verification remains an in-game step.
-
-## 0.4
-
-- Make the player widget the primary quiz interface: join a host, click a choice or type an answer, and see acknowledgements, results, and your host-supplied total.
-- Run every selected pack question in continuous shuffled cycles with five-second result breaks; avoid immediate cycle-boundary repeats when the pack has multiple questions.
-- Send bounded, throttled native addon messages to up to 16 remote widget players; only the host needs the selected question packs.
-- Keep deadlines, first-answer locking, scoring, and persistent league totals authoritative on the host; preserve earlier data through schema-3 migration.
-- Auto-pause and void unfinished questions during host communication restrictions/disconnection, then resume fresh; manual pauses remain paused.
-- Retain custom-channel play as a default-off, explicit-click bridge that shares answer locks/deadlines and never blocks widget rounds.
-- Add widget/runtime/transport regression coverage and a two-client verification guide; live-client verification remains required.
-
-## 0.3
-
-- Accept plain A/B/C/D replies in the current quiz channel while retaining numbered answers and first-answer locking.
-- Include the host in answer counts and persistent standings under the same scoring rules as other players.
-- Update question announcements and host-panel guidance to explain the simpler reply format.
-
-## 0.2
-
-- Restrict hosting and answers to player-created custom channels, including native channel-type validation before sends.
-- Post the actual question on the first click; combine short questions into one message and preview remaining lines for longer packs.
-- Unify start, posting, next-question, and resume controls; surface native channel failures and add `/og status` diagnostics.
-- Preserve existing scores/counters when migrating old settings; retain historical whisper boards without enabling whisper play.
-
-## 0.1
-
-- First standalone quiz host with guild, raid, instance, custom-channel, and local-rehearsal destinations.
-- File-based Lua question-pack registration and a companion-addon example; no in-game editor.
-- Timed, first-answer-locked questions with speed bonuses and signed wrong-answer penalties.
-- Persistent host-local league standings, separated by public and whispered answers.
+* First alpha of Orbit: Quiz: host timed multiple-choice quizzes for your group, guild or server. Players find games in the browser and join without typing a host name, and only the host needs the question packs.
+* Warcraft Lore pack: questions drawn from the Warcraft strategy games and every WoW expansion through Midnight.
+* Questions have four to six choices, and you can change your answer until time runs out.
+* Fast correct answers score more, wrong answers cost points, and answering correctly several times in a row adds a streak bonus.
+* Each pack sets its own rules for timing, scoring and question order; hosts just pick a quiz.
+* Your personal scores for each pack are kept across all your characters.
+* Settings tab with Scale (50–200%) and Font options.
+* If the host disconnects, the current question is cancelled and the game resumes when they return.
+* Pack authors can copy the included example pack as a complete standalone addon.
